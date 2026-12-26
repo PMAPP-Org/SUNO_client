@@ -1,4 +1,4 @@
 # Commit de PMAPP-Org/SUNO_server del que se copió contract/ (ver contract/README.md).
 repo=PMAPP-Org/SUNO_server
-# ref: commit del merge del PR #65 (pieza 4b de costos: cantidades en la app) en master.
-ref=7117e7e1eb0c85b8b7c6a858190a42cb891d7597
+# ref: commit del merge del PR #223 (proyectos visibles en la app) en master.
+ref=7505da7a7359a9b09249bff0b267edd44a07561d

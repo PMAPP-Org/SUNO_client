@@ -1868,8 +1868,505 @@ i1.GeneratedColumn<double> _column_110(String aliasedName) =>
       type: i1.DriftSqlType.double,
       $customConstraints: 'NULL',
     );
+
+final class Schema3 extends i0.VersionedSchema {
+  Schema3({required super.database}) : super(version: 3);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    records,
+    outboxOps,
+    attachmentQueue,
+    syncCursor,
+    formTemplateVersions,
+    recordAttachments,
+    assignments,
+    scheduleTasks,
+    scheduleTaskState,
+    taskPlannedItems,
+    taskLocationOptions,
+    projectItems,
+    projects,
+    knownItems,
+    equipmentCache,
+    equipmentCatalogMeta,
+    meterReadingOutbox,
+    inspectionOutbox,
+    fuelCatalogCache,
+    fuelFillOutbox,
+    transportCatalogCache,
+    tripOutbox,
+    usageReportOutbox,
+  ];
+  late final Shape0 records = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'records',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 outboxOps = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'outbox_ops',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(op_uuid)'],
+      columns: [
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_31,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 attachmentQueue = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'attachment_queue',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(sha256)'],
+      columns: [
+        _column_32,
+        _column_33,
+        _column_30,
+        _column_31,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 syncCursor = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'sync_cursor',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_38, _column_39, _column_40],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 formTemplateVersions = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'form_template_versions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_4,
+        _column_2,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 recordAttachments = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'record_attachments',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_46,
+        _column_32,
+        _column_47,
+        _column_48,
+        _column_11,
+        _column_49,
+        _column_50,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 assignments = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'assignments',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_5,
+        _column_51,
+        _column_52,
+        _column_53,
+        _column_7,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 scheduleTasks = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'schedule_tasks',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_57,
+        _column_58,
+        _column_59,
+        _column_60,
+        _column_61,
+        _column_49,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 scheduleTaskState = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'schedule_task_state',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_38, _column_1, _column_54, _column_62, _column_40],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 taskPlannedItems = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'task_planned_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(task_id, item_id)'],
+      columns: [
+        _column_63,
+        _column_64,
+        _column_65,
+        _column_66,
+        _column_67,
+        _column_68,
+        _column_69,
+        _column_49,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 taskLocationOptions = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'task_location_options',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(task_id, location_id)'],
+      columns: [_column_63, _column_70, _column_71, _column_72, _column_49],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 projectItems = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'project_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(project_id, item_id)'],
+      columns: [
+        _column_55,
+        _column_64,
+        _column_65,
+        _column_66,
+        _column_67,
+        _column_49,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape21 projects = Shape21(
+    source: i0.VersionedTable(
+      entityName: 'projects',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_54,
+        _column_59,
+        _column_65,
+        _column_66,
+        _column_49,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 knownItems = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'known_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(item_id)'],
+      columns: [_column_64, _column_65, _column_66, _column_67],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 equipmentCache = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'equipment_cache',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_1, _column_65, _column_73, _column_74],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 equipmentCatalogMeta = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'equipment_catalog_meta',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_38, _column_1, _column_62, _column_75],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape15 meterReadingOutbox = Shape15(
+    source: i0.VersionedTable(
+      entityName: 'meter_reading_outbox',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_54,
+        _column_76,
+        _column_77,
+        _column_78,
+        _column_79,
+        _column_80,
+        _column_35,
+        _column_81,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 inspectionOutbox = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'inspection_outbox',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_54,
+        _column_76,
+        _column_11,
+        _column_82,
+        _column_83,
+        _column_84,
+        _column_80,
+        _column_35,
+        _column_81,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 fuelCatalogCache = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'fuel_catalog_cache',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_38, _column_1, _column_62, _column_74],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape18 fuelFillOutbox = Shape18(
+    source: i0.VersionedTable(
+      entityName: 'fuel_fill_outbox',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_54,
+        _column_76,
+        _column_85,
+        _column_86,
+        _column_87,
+        _column_88,
+        _column_89,
+        _column_90,
+        _column_91,
+        _column_82,
+        _column_83,
+        _column_92,
+        _column_93,
+        _column_94,
+        _column_80,
+        _column_35,
+        _column_81,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 transportCatalogCache = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'transport_catalog_cache',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_38, _column_1, _column_62, _column_74],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape19 tripOutbox = Shape19(
+    source: i0.VersionedTable(
+      entityName: 'trip_outbox',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_54,
+        _column_95,
+        _column_96,
+        _column_97,
+        _column_98,
+        _column_99,
+        _column_100,
+        _column_101,
+        _column_102,
+        _column_103,
+        _column_93,
+        _column_94,
+        _column_80,
+        _column_35,
+        _column_81,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape20 usageReportOutbox = Shape20(
+    source: i0.VersionedTable(
+      entityName: 'usage_report_outbox',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_54,
+        _column_76,
+        _column_55,
+        _column_104,
+        _column_105,
+        _column_106,
+        _column_107,
+        _column_108,
+        _column_109,
+        _column_110,
+        _column_80,
+        _column_35,
+        _column_81,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape21 extends i0.VersionedTable {
+  Shape21({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get orgId =>
+      columnsByName['org_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get userId =>
+      columnsByName['user_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get code =>
+      columnsByName['code']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get description =>
+      columnsByName['description']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get position =>
+      columnsByName['position']! as i1.GeneratedColumn<int>;
+}
+
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1878,6 +2375,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from1To2(migrator, schema);
         return 2;
+      case 2:
+        final schema = Schema3(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from2To3(migrator, schema);
+        return 3;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1886,6 +2388,7 @@ i0.MigrationStepWithVersion migrationSteps({
 
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2),
+  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
 );
