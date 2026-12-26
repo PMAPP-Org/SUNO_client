@@ -112,6 +112,7 @@ class DeviceHandover {
       await db.delete(db.formTemplateVersions).go();
       // Costos, etapa 1: la lista de tareas también es de la otra organización.
       await db.delete(db.scheduleTasks).go();
+      await db.delete(db.projects).go();
       await db.delete(db.scheduleTaskState).go();
       await db.delete(db.attachmentQueue).go();
       await db.delete(db.equipmentCache).go();

@@ -34,6 +34,7 @@ part 'database.g.dart';
     TaskPlannedItems,
     TaskLocationOptions,
     ProjectItems,
+    Projects,
     KnownItems,
     EquipmentCache,
     EquipmentCatalogMeta,
@@ -77,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.forTesting(QueryExecutor executor) => AppDatabase._(executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   // La app `com.suno.app` empezó en el esquema 1. Cada cambio se exporta con
   // `dart run drift_dev make-migrations` (drift_schemas/) y su paso se escribe aquí;
@@ -97,6 +98,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.knownItems);
         // La lista guardada no sabe cómo se mide cada tarea: sin su versión, la
         // próxima sincronización la baja entera.
+        await customStatement('DELETE FROM schedule_task_state');
+      },
+      // Proyectos visibles: sin la versión guardada, la próxima sincronización los trae.
+      from2To3: (m, schema) async {
+        await m.createTable(schema.projects);
         await customStatement('DELETE FROM schedule_task_state');
       },
     ),
@@ -136,17 +142,20 @@ class AppDatabase extends _$AppDatabase {
     List<TaskPlannedItemsCompanion> planned = const [],
     List<TaskLocationOptionsCompanion> locations = const [],
     List<ProjectItemsCompanion> catalog = const [],
+    List<ProjectsCompanion> visibleProjects = const [],
   }) {
     return transaction(() async {
       await delete(scheduleTasks).go();
       await delete(taskPlannedItems).go();
       await delete(taskLocationOptions).go();
       await delete(projectItems).go();
+      await delete(projects).go();
       await batch((b) {
         b.insertAll(scheduleTasks, rows);
         b.insertAll(taskPlannedItems, planned);
         b.insertAll(taskLocationOptions, locations);
         b.insertAll(projectItems, catalog);
+        b.insertAll(projects, visibleProjects);
         b.insertAllOnConflictUpdate(knownItems, [
           for (final p in planned)
             KnownItemsCompanion.insert(

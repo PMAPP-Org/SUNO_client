@@ -59,6 +59,7 @@ import '../data/local/database.dart';
 import '../data/local/encryption_key_store.dart';
 import '../data/local/form_template_repository.dart';
 import '../data/local/schedule_task_repository.dart';
+import '../data/local/project_repository.dart';
 import '../data/local/record_status_repository.dart';
 import '../data/location/geolocator_location_source.dart';
 import '../data/location/geolocator_spot_location.dart';
@@ -240,6 +241,8 @@ class AppDependencies {
   RecordStatusRepository get recordStatus => RecordStatusRepository(database);
 
   /// Asignaciones del agente (Fase B).
+  ProjectRepository get projects => ProjectRepository(database);
+
   AssignmentRepository get assignments => AssignmentRepository(database);
 
   /// Revisión de la cuarentena (Paso 23), sobre el mismo `SyncEngine`.

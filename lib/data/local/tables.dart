@@ -286,6 +286,22 @@ class ScheduleTasks extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Proyectos que el usuario con sesión puede ver (`FieldTaskList.projects`), tenga o
+/// no tareas en ellos. Se reemplazan junto con la lista de tareas.
+@DataClassName('ProjectRow')
+class Projects extends Table {
+  TextColumn get id => text()();
+  TextColumn get orgId => text()();
+  TextColumn get userId => text()();
+  TextColumn get name => text()();
+  TextColumn get code => text()();
+  TextColumn get description => text()();
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// `version` de la última lista de tareas descargada (fila única, `id` = 0):
 /// se reenvía para que el servidor conteste "sin cambios".
 @DataClassName('ScheduleTaskListState')
