@@ -44,8 +44,9 @@ import 'quantity_capture_section.dart';
 import 'task_progress_section.dart';
 
 class CaptureScreen extends ConsumerStatefulWidget {
-  const CaptureScreen({super.key, this.editRecordId, this.assignmentId})
-    : assert(editRecordId == null || assignmentId == null);
+  const CaptureScreen({super.key, this.editRecordId, this.assignmentId, this.project})
+    : assert(editRecordId == null || assignmentId == null),
+      assert(project == null || (editRecordId == null && assignmentId == null));
 
   /// Fase A: editar este registro en vez de crear uno. Se abre con su misma
   /// versión de plantilla y sus respuestas; solo viaja lo que cambie.
@@ -54,6 +55,10 @@ class CaptureScreen extends ConsumerStatefulWidget {
   /// Fase B: el registro nuevo cumple esta asignación. Se abre con la versión
   /// de plantilla de la asignación y muestra su punto y la distancia a él.
   final String? assignmentId;
+
+  /// El registro nuevo es de este proyecto: solo se ofrecen sus tareas y hay que
+  /// elegir una (el contrato liga un registro a un proyecto solo por su tarea).
+  final ({String id, String name})? project;
 
   @override
   ConsumerState<CaptureScreen> createState() => _CaptureScreenState();
@@ -92,6 +97,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> implements FormMe
   String? _taskId;
   final _progressController = TextEditingController();
   String? _progressError;
+  String? _taskError;
 
   /// Costos, pieza 4b: la tarea elegida se mide por cantidades.
   bool _quantityTask = false;
@@ -134,13 +140,15 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> implements FormMe
     final dependencies = ref.read(appDependenciesProvider);
     final state = dependencies.authController.state;
     if (state is! Authenticated) return;
-    final tasks = await dependencies.scheduleTaskRepository.forUser(orgId: state.user.orgId, userId: state.user.id);
-    if (mounted) {
-      setState(() {
-        _tasks = tasks;
-        _tasksLoaded = true;
-      });
-    }
+    final all = await dependencies.scheduleTaskRepository.forUser(orgId: state.user.orgId, userId: state.user.id);
+    final project = widget.project;
+    final tasks = project == null ? all : [for (final t in all) if (t.projectId == project.id) t];
+    if (!mounted) return;
+    setState(() {
+      _tasks = tasks;
+      _tasksLoaded = true;
+    });
+    if (project != null && tasks.length == 1) await _selectTask(tasks.single.id);
   }
 
   Future<GpsReading?> _spotGps() async {
@@ -175,6 +183,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> implements FormMe
       _progressController.clear();
       _taskId = id;
       _progressError = null;
+      _taskError = null;
       _quantityTask = byQuantities;
     });
   }
@@ -208,6 +217,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> implements FormMe
   ({bool ok, TaskProgress? value}) _readProgress(AppLocalizations l10n) {
     final taskId = _taskId;
     if (taskId == null) {
+      if (widget.project != null) {
+        setState(() => _taskError = l10n.captureTaskRequired);
+        return (ok: false, value: null);
+      }
       setState(() => _progressError = null);
       return (ok: true, value: null);
     }
@@ -517,6 +530,14 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> implements FormMe
       appBar: AppBar(title: Text(_editing ? l10n.captureEditTitle : l10n.captureTitle)),
       body: AppPageBody(
         children: [
+          if (widget.project case final project?) ...[
+            Text(
+              l10n.captureForProject(project.name),
+              key: const Key('capture_project'),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const AppGap.sm(),
+          ],
           if (templates == null)
             const Center(child: CircularProgressIndicator())
           else if (templates.isEmpty)
@@ -555,7 +576,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> implements FormMe
             if (form != null) ...[
               const AppGap.lg(),
               DynamicForm(controller: form, mediaDelegate: this, formatLocation: _crs.format),
-              if (_tasks.isNotEmpty || _taskId != null) ...[
+              if (_tasks.isNotEmpty || _taskId != null || widget.project != null) ...[
                 const AppGap.sm(),
                 TaskProgressSection(
                   tasks: _tasks,
@@ -563,6 +584,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> implements FormMe
                   selectedId: _taskId,
                   controller: _progressController,
                   errorText: _progressError,
+                  required: widget.project != null,
+                  taskError: _taskError,
                   locked: _quantityTask && _quantities.readOnly,
                   quantities: _quantityTask ? QuantityCaptureSection(controller: _quantities) : null,
                   onSelected: _selectTask,

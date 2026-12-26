@@ -21,6 +21,8 @@ class TaskProgressSection extends StatelessWidget {
     this.tasksLoaded = true,
     this.quantities,
     this.locked = false,
+    this.required = false,
+    this.taskError,
   });
 
   final List<ScheduleTaskItem> tasks;
@@ -43,6 +45,10 @@ class TaskProgressSection extends StatelessWidget {
   /// La tarea no se puede cambiar (registro ya validado).
   final bool locked;
 
+  /// Captura dentro de un proyecto: hay que elegir tarea, es lo que liga el registro a él.
+  final bool required;
+  final String? taskError;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -61,7 +67,7 @@ class TaskProgressSection extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(
               selectedId == null
-                  ? l10n.captureTaskNone
+                  ? (required ? l10n.captureTaskChoose : l10n.captureTaskNone)
                   : selected?.label ?? (tasksLoaded ? l10n.captureTaskUnavailable : ''),
             ),
             subtitle: selected == null ? null : Text(selected.projectName),
@@ -69,11 +75,17 @@ class TaskProgressSection extends StatelessWidget {
             onTap: locked
                 ? null
                 : () async {
-                    final pick = await showTaskPicker(context, tasks, selectedId: selectedId);
+                    final pick = await showTaskPicker(context, tasks, selectedId: selectedId, required: required);
                     if (pick != null) onSelected(pick.task?.id);
                   },
           ),
         ),
+        if (taskError case final error?)
+          Text(
+            error,
+            key: const Key('capture_task_error'),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+          ),
         if (selectedId != null)
           quantities ??
               ValueListenableBuilder<TextEditingValue>(
@@ -117,18 +129,26 @@ class TaskProgressSection extends StatelessWidget {
 /// `null` si se cerró sin elegir.
 typedef TaskPick = ({ScheduleTaskItem? task});
 
-Future<TaskPick?> showTaskPicker(BuildContext context, List<ScheduleTaskItem> tasks, {String? selectedId}) =>
+Future<TaskPick?> showTaskPicker(
+  BuildContext context,
+  List<ScheduleTaskItem> tasks, {
+  String? selectedId,
+  bool required = false,
+}) =>
     showModalBottomSheet<TaskPick>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _TaskPickerSheet(tasks: tasks, selectedId: selectedId),
+      builder: (_) => _TaskPickerSheet(tasks: tasks, selectedId: selectedId, required: required),
     );
 
 class _TaskPickerSheet extends StatefulWidget {
-  const _TaskPickerSheet({required this.tasks, required this.selectedId});
+  const _TaskPickerSheet({required this.tasks, required this.selectedId, required this.required});
 
   final List<ScheduleTaskItem> tasks;
   final String? selectedId;
+
+  /// Sin la opción "Sin tarea".
+  final bool required;
 
   @override
   State<_TaskPickerSheet> createState() => _TaskPickerSheetState();
@@ -157,11 +177,12 @@ class _TaskPickerSheetState extends State<_TaskPickerSheet> {
                   onChanged: (value) => setState(() => _query = value),
                 ),
               ),
-              ListTile(
-                key: const Key('task_picker_none'),
-                title: Text(l10n.taskPickerNone),
-                onTap: () => Navigator.of(context).pop<TaskPick>((task: null)),
-              ),
+              if (!widget.required)
+                ListTile(
+                  key: const Key('task_picker_none'),
+                  title: Text(l10n.taskPickerNone),
+                  onTap: () => Navigator.of(context).pop<TaskPick>((task: null)),
+                ),
               const Divider(),
               Expanded(
                 child: visible.isEmpty

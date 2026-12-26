@@ -143,6 +143,24 @@ class ScheduleTaskInfo {
   final List<PlannedItemInfo> plannedItems;
 }
 
+/// Contrato `FieldProject`: un proyecto visible para el usuario.
+@immutable
+class ProjectInfo {
+  const ProjectInfo({required this.id, required this.name, required this.code, required this.description});
+
+  factory ProjectInfo.fromJson(Map<String, dynamic> json) => ProjectInfo(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    code: json['code'] as String,
+    description: json['description'] as String,
+  );
+
+  final String id;
+  final String name;
+  final String code;
+  final String description;
+}
+
 /// Contrato `FieldTaskList`.
 @immutable
 class ScheduleTaskPage {
@@ -151,6 +169,7 @@ class ScheduleTaskPage {
     required this.changed,
     required this.items,
     this.projectItems = const [],
+    this.projects = const [],
   });
 
   factory ScheduleTaskPage.fromJson(Map<String, dynamic> json) => ScheduleTaskPage(
@@ -161,6 +180,10 @@ class ScheduleTaskPage {
       for (final project in json['project_items'] as List<dynamic>? ?? const [])
         ProjectCatalog.fromJson(project as Map<String, dynamic>),
     ],
+    projects: [
+      for (final project in json['projects'] as List<dynamic>? ?? const [])
+        ProjectInfo.fromJson(project as Map<String, dynamic>),
+    ],
   );
 
   final String version;
@@ -169,6 +192,9 @@ class ScheduleTaskPage {
 
   /// Costos, pieza 4b: el catálogo de ítems de cada proyecto de la lista.
   final List<ProjectCatalog> projectItems;
+
+  /// Los proyectos que el usuario ve, tenga o no tareas. Vacía con un servidor anterior.
+  final List<ProjectInfo> projects;
 }
 
 abstract class ScheduleTaskTransport {
@@ -221,6 +247,18 @@ class ScheduleTaskSync {
             lastValidatedPct: Value(task.lastValidatedPct),
             position: position,
             measuredBy: Value(task.measuredBy),
+          ),
+      ],
+      visibleProjects: [
+        for (final (position, project) in page.projects.indexed)
+          ProjectsCompanion.insert(
+            id: project.id,
+            orgId: user.orgId,
+            userId: user.id,
+            name: project.name,
+            code: project.code,
+            description: project.description,
+            position: position,
           ),
       ],
       planned: [
