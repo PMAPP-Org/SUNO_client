@@ -84,6 +84,9 @@ REVIEWED = {
     "process": "bsd-3-clause",
     "sync_http": "bsd-3-clause",
     "webdriver": "apache-2.0",
+    # Acciones de GitHub sin licencia en el grafo. MIT comprobada en
+    # `gh api repos/github/codeql-action/license`, 2026-12-27.
+    "github/codeql-action/upload-sarif": "mit",
 }
 
 _OR = re.compile(r"\s+or\s+", re.IGNORECASE)
