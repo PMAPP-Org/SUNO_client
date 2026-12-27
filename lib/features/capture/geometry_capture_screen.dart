@@ -133,8 +133,10 @@ class _GeometryCaptureScreenState extends ConsumerState<GeometryCaptureScreen> {
                 initialZoom: points.isNotEmpty ? 17 : 6,
                 // Sin zoom por doble toque: al marcar vértices seguidos, dos
                 // toques rápidos se tomaban como zoom y no como dos vértices.
+                // Desde flutter_map 8.4.0 el «doble toque y arrastrar» también
+                // se queda con el segundo toque, así que se apaga igual.
                 interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.all & ~InteractiveFlag.doubleTapZoom,
+                  flags: InteractiveFlag.all & ~InteractiveFlag.doubleTapZoom & ~InteractiveFlag.doubleTapDragZoom,
                 ),
                 onTap: (_, point) => _add(Vertex(point.latitude, point.longitude)),
               ),
