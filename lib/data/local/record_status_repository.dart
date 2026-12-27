@@ -38,6 +38,7 @@ class RecordSummary {
     required this.attachments,
     required this.pendingUploads,
     this.failedUploads = 0,
+    this.projectName,
   });
 
   final String id;
@@ -53,6 +54,9 @@ class RecordSummary {
 
   /// Fallidos de forma permanente: hay que reintentarlos a mano.
   final int failedUploads;
+
+  /// Proyecto de su tarea; `null` sin tarea o si ya no está en la lista del teléfono.
+  final String? projectName;
 }
 
 /// Un adjunto del registro y dónde está su archivo, si sigue en el teléfono.
@@ -95,18 +99,29 @@ class RecordStatusRepository {
 
   final AppDatabase db;
 
-  /// Los registros más recientes de [orgId], con su estado. Cinco consultas en
+  /// Los registros más recientes de [orgId], con su estado. Seis consultas en
   /// total, sean 1 o [limit] registros.
   ///
   /// Con [query], solo las que lo contienen en el nombre de la plantilla o en
   /// alguna respuesta (sin distinguir mayúsculas ni tildes). La búsqueda
   /// recorre en memoria los registros de la organización: en un teléfono son
   /// cientos o pocos miles, y así no depende de cómo se guarda `answers`.
-  Future<List<RecordSummary>> recentRecords({required String orgId, int limit = 50, String? query}) async {
+  ///
+  /// Con [projectId], solo los de las tareas de ese proyecto.
+  Future<List<RecordSummary>> recentRecords({required String orgId, int limit = 50, String? query, String? projectId}) async {
     final needle = _fold(query?.trim() ?? '');
     final select = db.select(db.records)
       ..where((t) => t.orgId.equals(orgId) & t.deletedAt.isNull())
       ..orderBy([(t) => OrderingTerm.desc(t.capturedAt)]);
+    if (projectId != null) {
+      select.where(
+        (t) => t.taskId.isInQuery(
+          db.selectOnly(db.scheduleTasks)
+            ..addColumns([db.scheduleTasks.id])
+            ..where(db.scheduleTasks.orgId.equals(orgId) & db.scheduleTasks.projectId.equals(projectId)),
+        ),
+      );
+    }
     if (needle.isEmpty) select.limit(limit);
     var records = await select.get();
     if (records.isEmpty) return const [];
@@ -237,6 +252,13 @@ class RecordStatusRepository {
       if (recordId != null) opStatesByRecord.putIfAbsent(recordId, () => {}).add(op.state);
     }
 
+    final projectOfTask = {
+      for (final task in await (db.select(
+        db.scheduleTasks,
+      )..where((t) => t.id.isIn({for (final v in records) ?v.taskId}))).get())
+        task.id: task.projectName,
+    };
+
     final shas = {for (final a in attachments) a.sha256};
     final uploadState = {
       for (final row in await (db.select(db.attachmentQueue)..where((t) => t.sha256.isIn(shas))).get())
@@ -257,6 +279,7 @@ class RecordStatusRepository {
           attachments: attachmentsByRecord[record.id]?.length ?? 0,
           pendingUploads: _countIn(attachmentsByRecord[record.id], uploadState, const {'pending', 'uploading'}),
           failedUploads: _countIn(attachmentsByRecord[record.id], uploadState, const {'failed'}),
+          projectName: projectOfTask[record.taskId],
         ),
     ];
   }

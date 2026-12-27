@@ -16,6 +16,7 @@ class RecordStatusList extends StatelessWidget {
     required this.records,
     this.onOpen,
     this.emptyText,
+    this.showProject = true,
   });
 
   final List<RecordSummary> records;
@@ -25,6 +26,9 @@ class RecordStatusList extends StatelessWidget {
 
   /// Texto sin registros; por defecto, "todavía no hay registros".
   final String? emptyText;
+
+  /// Nombra el proyecto de cada registro; sobra dentro de un proyecto.
+  final bool showProject;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +65,8 @@ class RecordStatusList extends StatelessWidget {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (showProject)
+                  if (record.projectName case final project?) Text(project),
                 Text(
                   [
                     _when(localizations, record.capturedAt.toLocal()),

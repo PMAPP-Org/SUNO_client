@@ -8,8 +8,28 @@
   "loginWelcome": "Continúa tu trabajo.",
   "loginIntro": "Accede con la cuenta de tu organización.",
   "loginFieldNote": "Prepara tus plantillas con conexión. Captura tus registros donde estés.",
-  "homeHeading": "Tu jornada en campo",
-  "homeIntro": "Captura cada registro y mantén al día la información de tu equipo.",
+  "homeProjects": "Mis proyectos",
+  "homeNoProjects": "No tienes proyectos asignados en este teléfono. Aparecen al sincronizar, cuando te dan acceso a un proyecto.",
+  "homeNewRecordNoProject": "Registro sin proyecto",
+  "projectTitle": "Proyecto",
+  "projectTasks": "{count, plural, =1{1 tarea a tu cargo} other{{count} tareas a tu cargo}}: {names}",
+  "@projectTasks": {
+    "placeholders": { "count": { "type": "int" }, "names": { "type": "String" } }
+  },
+  "projectRecords": "{count, plural, =1{1 registro} other{{count} registros}} · último: {date}",
+  "@projectRecords": {
+    "placeholders": { "count": { "type": "int" }, "date": { "type": "String" } }
+  },
+  "projectNoTasks": "Sin tareas a tu cargo.",
+  "projectNeedsTask": "Para registrar en este proyecto necesitas una tarea a tu cargo. Pide que te la asignen en el panel web.",
+  "projectNoRecords": "Sin registros todavía.",
+  "projectUnavailable": "Este proyecto ya no está entre los tuyos.",
+  "captureForProject": "Proyecto: {name}",
+  "@captureForProject": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "captureTaskChoose": "Elige la tarea",
+  "captureTaskRequired": "Elige la tarea del proyecto a la que corresponde el registro.",
   "homeOfflineNote": "Guarda en el dispositivo. Sincroniza cuando tengas conexión.",
   "loginTitle": "Iniciar sesión",
   "loginUsernameLabel": "Usuario",

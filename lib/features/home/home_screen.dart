@@ -1,6 +1,9 @@
-// Pantalla posterior al login: "Nuevo registro", "Sincronizar" y los registros
-// recientes con su estado.
+// Pantalla posterior al login: quién tiene la sesión, sus proyectos, "Sincronizar"
+// y los registros recientes con su estado.
 //
+// - Un registro se crea dentro de su proyecto (`ProjectScreen`). Queda "Registro sin
+//   proyecto" al final, para plantillas que no dependen del cronograma y para
+//   quien no tiene tareas asignadas.
 // - La sincronización es automática (Fase A, `SyncCoordinator`): arranca con
 //   esta pantalla, al volver a primer plano, cada 5 minutos y tras guardar
 //   un registro. "Sincronizar" fuerza un ciclo ya y muestra su resultado.
@@ -18,6 +21,7 @@ import '../../core/basemaps/basemap_manager.dart';
 import '../../core/providers.dart';
 import '../../core/sync/sync_coordinator.dart';
 import '../../data/local/assignment_repository.dart';
+import '../../data/local/project_repository.dart';
 import '../../data/local/record_status_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_icons.dart';
@@ -29,10 +33,12 @@ import '../auth/login_screen.dart';
 import '../capture/capture_screen.dart';
 import '../assignments/assignments_screen.dart';
 import '../equipment/equipment_screen.dart';
+import '../projects/project_screen.dart';
 import '../map/map_screen.dart';
 import '../review/review_screen.dart';
 import '../settings/settings_screen.dart';
 import '../records/record_detail_screen.dart';
+import 'project_list.dart';
 import 'record_status_list.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -47,6 +53,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// Registros recientes con su estado (Paso 22). `null` mientras se cargan.
   List<RecordSummary>? _records;
+
+  /// Proyectos con tareas del usuario. `null` mientras se cargan.
+  List<ProjectSummary>? _projects;
 
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<void>? _drained;
@@ -133,10 +142,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// cuántas quedan pendientes.
   int? _pendingAssignments;
 
-  /// Búsqueda y paginado de la lista (Fase A): de [_pageSize] en
-  /// [_pageSize], con "Ver más".
+  /// Búsqueda y paginado de la lista (Fase A): un resumen de [_previewSize] y
+  /// luego de [_pageSize] en [_pageSize], con "Ver más".
+  static const _previewSize = 5;
   static const _pageSize = 50;
-  int _limit = _pageSize;
+  int _limit = _previewSize;
   String _query = '';
 
   Future<void> _loadRecords() async {
@@ -160,10 +170,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             userId: authState.user.id,
           )
         : const <AssignmentItem>[];
+    final projects = authState is Authenticated
+        ? await dependencies.projects.forUser(orgId: authState.user.orgId, userId: authState.user.id)
+        : const <ProjectSummary>[];
     // Una búsqueda más nueva ya está en camino: este resultado está viejo.
     if (mounted && query == _query) {
       setState(() {
         _records = records;
+        _projects = projects;
         _toReview = toReview;
         _pendingAssignments = assignments.isEmpty ? null : assignments.where((a) => !a.done).length;
       });
@@ -175,14 +189,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await _loadRecords();
   }
 
+  Future<void> _openProject(ProjectSummary project) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProjectScreen(project: project)));
+    if (mounted) await _loadRecords();
+  }
+
   void _search(String query) {
     _query = query;
-    _limit = _pageSize;
+    _limit = query.trim().isEmpty ? _previewSize : _pageSize;
     unawaited(_loadRecords());
   }
 
   void _loadMore() {
-    _limit += _pageSize;
+    _limit = _limit < _pageSize ? _pageSize : _limit + _pageSize;
     unawaited(_loadRecords());
   }
 
@@ -248,6 +267,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  static String _userName(Authenticated session) {
+    final name = session.user.displayName?.trim() ?? '';
+    return name.isEmpty ? session.user.username : name;
+  }
+
   /// Estado de la sincronización automática: que el agente sepa, sin pulsar
   /// nada, si lo capturado ya salió del teléfono.
   List<Widget> _syncStatus(AppLocalizations l10n) {
@@ -276,6 +300,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final session = ref.read(appDependenciesProvider).authController.state;
     return Scaffold(
       appBar: AppBar(
         title: const AppBrand(),
@@ -308,30 +333,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: AppPageBody(
         children: [
+          if (session is Authenticated) ...[
+            Row(
+              key: const Key('home_user'),
+              children: [
+                CircleAvatar(
+                  backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  foregroundColor: Theme.of(context).colorScheme.onSurface,
+                  child: const Icon(AppIcons.user),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    _userName(session),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const AppGap.lg(),
+          ],
           Text(
-            l10n.brandDescriptor,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-          const AppGap.sm(),
-          Text(
-            l10n.homeHeading,
+            l10n.homeProjects,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const AppGap.sm(),
-          Text(l10n.homeIntro, style: Theme.of(context).textTheme.bodyMedium),
-          const AppGap.lg(),
-          AppButton(
-            key: const Key('home_new_record_button'),
-            label: l10n.homeNewRecord,
-            icon: AppIcons.record,
-            onPressed: () async {
-              await Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const CaptureScreen()),
-              );
-              // UI optimista: el registro recién guardado aparece ya, sin red.
-              await _loadRecords();
-            },
-          ),
+          if (_projects case final projects?)
+            ProjectList(projects: projects, onOpen: _openProject)
+          else
+            const Center(child: CircularProgressIndicator()),
           const AppGap.sm(),
           AppButton(
             key: const Key('home_sync_button'),
@@ -421,6 +451,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Text(l10n.homeLoadMore),
               ),
           ],
+          const Divider(),
+          TextButton.icon(
+            key: const Key('home_new_record_button'),
+            icon: const Icon(AppIcons.record),
+            label: Text(l10n.homeNewRecordNoProject),
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const CaptureScreen()),
+              );
+              // UI optimista: el registro recién guardado aparece ya, sin red.
+              if (mounted) await _loadRecords();
+            },
+          ),
         ],
       ),
     );
